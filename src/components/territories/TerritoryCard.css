@@ -1,0 +1,162 @@
+.territory-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.territory-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.territory-card-header .territory-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.territory-card-owner {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.territory-card-owner--own {
+  color: var(--info);
+}
+
+.territory-card-owner--target {
+  color: var(--danger);
+}
+
+/* PROTECCIÓN */
+
+.territory-card-protection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.territory-card-expiration {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* ACCIONES OPERATIVAS */
+
+.territory-card-operations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.territory-operation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 10px 8px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.territory-operation svg {
+  flex-shrink: 0;
+}
+
+.territory-operation--renew {
+  color: var(--accent);
+  border-color: rgb(217 180 119 / 30%);
+  background: rgb(217 180 119 / 5%);
+}
+
+.territory-operation--renew:hover {
+  background: rgb(217 180 119 / 15%);
+}
+
+.territory-operation--lost {
+  color: var(--danger);
+  border-color: rgb(237 129 129 / 30%);
+  background: rgb(237 129 129 / 5%);
+}
+
+.territory-operation--lost:hover {
+  background: rgb(237 129 129 / 15%);
+}
+
+.territory-operation--conquered {
+  color: var(--success);
+  border-color: rgb(97 203 160 / 30%);
+  background: rgb(97 203 160 / 5%);
+}
+
+.territory-operation--conquered:hover {
+  background: rgb(97 203 160 / 15%);
+}
+
+/* ACCIONES SECUNDARIAS */
+
+.territory-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.territory-card-edit,
+.territory-card-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.territory-card-edit {
+  color: var(--text-secondary);
+}
+
+.territory-card-edit:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.territory-card-delete {
+  color: var(--danger);
+}
+
+.territory-card-delete:hover {
+  background: rgb(237 129 129 / 10%);
+}
+
+@media (max-width: 768px) {
+  .territory-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .territory-operation {
+    font-size: 11px;
+    padding: 10px 6px;
+  }
+}

@@ -1,0 +1,173 @@
+/* =========================
+   SECCIÓN DESPLEGABLE
+========================= */
+
+.collapsible-section {
+  --section-color: var(--text-secondary);
+
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  scroll-margin-top: 80px;
+}
+
+/* =========================
+   VARIANTES
+========================= */
+
+.collapsible-section--defense {
+  --section-color: var(--info);
+}
+
+.collapsible-section--target {
+  --section-color: var(--danger);
+}
+
+.collapsible-section--expired {
+  --section-color: var(--danger);
+}
+
+.collapsible-section--unknown {
+  --section-color: var(--text-secondary);
+}
+
+/* =========================
+   CABECERA
+========================= */
+
+.collapsible-heading {
+  margin: 0;
+}
+
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.collapsible-header:hover {
+  background: var(--bg-hover);
+}
+
+.collapsible-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--radius-md);
+}
+
+.collapsible-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  color: var(--section-color);
+  background: color-mix(in srgb, var(--section-color) 12%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.collapsible-heading-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.collapsible-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.collapsible-subtitle {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* =========================
+   FLECHA
+========================= */
+
+.collapsible-chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.collapsible-section--open .collapsible-chevron {
+  transform: rotate(180deg);
+}
+
+/* =========================
+   CONTENIDO
+========================= */
+
+.collapsible-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.collapsible-content[hidden] {
+  display: none;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .collapsible-header {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .collapsible-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .collapsible-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .collapsible-title {
+    font-size: 14px;
+  }
+
+  .collapsible-subtitle {
+    font-size: 11px;
+  }
+
+  .collapsible-chevron {
+    width: 18px;
+    height: 18px;
+  }
+
+  .collapsible-content {
+    padding: 12px;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-header,
+  .collapsible-chevron {
+    transition: none;
+  }
+}

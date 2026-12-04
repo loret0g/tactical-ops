@@ -1,0 +1,189 @@
+/* =========================
+   OPCIONES DE PROTECCIÓN
+========================= */
+
+.protection-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.protection-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.protection-option:hover {
+  border-color: var(--text-muted);
+}
+
+.protection-option--active {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: rgb(217 180 119 / 5%);
+}
+
+.protection-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+/* =========================
+   HORAS HABITUALES
+========================= */
+
+.protection-quick-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.protection-quick-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.protection-hours-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.protection-hour-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.protection-hour-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.protection-hour-button--active {
+  background: rgb(217 180 119 / 10%);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* =========================
+   VISTA PREVIA
+========================= */
+
+.protection-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.protection-preview-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.protection-preview-label svg {
+  flex-shrink: 0;
+}
+
+.protection-preview span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.protection-preview .countdown {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.protection-preview .countdown--protected {
+  color: var(--success);
+}
+
+.protection-preview .countdown--expiring {
+  color: var(--warning);
+}
+
+.protection-preview .countdown--expired {
+  color: var(--danger);
+}
+
+.protection-preview-expiration {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.protection-preview--none {
+  gap: 6px;
+}
+
+.protection-preview--none strong {
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.protection-preview-warning {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .protection-hours-grid {
+    gap: 8px;
+  }
+
+  .protection-hour-button {
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+
+  .protection-preview {
+    padding: 14px;
+  }
+
+  .protection-preview .countdown {
+    font-size: 24px;
+  }
+}

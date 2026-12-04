@@ -1,0 +1,508 @@
+/* =========================
+   DASHBOARD
+========================= */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.dashboard-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.dashboard-header p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* =========================
+   RESUMEN TERRITORIAL
+========================= */
+
+.territory-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.summary-card--own {
+  --summary-color: var(--info);
+}
+
+.summary-card--target {
+  --summary-color: var(--danger);
+}
+
+.summary-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary-card-header h2 {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.summary-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  color: var(--summary-color);
+  background: color-mix(in srgb, var(--summary-color) 12%, transparent);
+}
+
+.summary-total {
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.summary-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.summary-detail svg {
+  flex-shrink: 0;
+}
+
+.summary-detail strong {
+  margin-left: auto;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   CAPACIDAD TERRITORIAL
+========================= */
+
+.summary-capacity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-detail strong.capacity-full {
+  color: var(--warning);
+}
+
+.summary-detail strong.capacity-available {
+  color: var(--success);
+}
+
+.capacity-track {
+  width: 100%;
+  height: 5px;
+  background: var(--bg-hover);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.capacity-fill {
+  height: 100%;
+  background: var(--success);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.capacity-fill--full {
+  background: var(--warning);
+}
+
+/* =========================
+   GRUPOS DE PROTECCIÓN
+========================= */
+
+.protection-group {
+  min-width: 0;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.protection-group--expiring {
+  border-left: 3px solid var(--warning);
+}
+
+.protection-group--expired {
+  border-left: 3px solid var(--danger);
+}
+
+.protection-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.protection-group-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.protection-group-date span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.protection-group-date span::first-letter {
+  text-transform: uppercase;
+}
+
+.protection-group-date strong {
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.protection-group-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.protection-group-timer .countdown {
+  font-size: 18px;
+}
+
+.protection-group-timer > span:not(.countdown) {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.protection-group-territories {
+  padding-top: 8px;
+}
+
+/* =========================
+   OBJETIVOS
+========================= */
+
+.target-card {
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.target-card--expired {
+  border-left: 3px solid var(--danger);
+}
+
+.target-card--expiring {
+  border-left: 3px solid var(--warning);
+}
+
+.target-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.target-card-header .territory-row {
+  padding-top: 0;
+}
+
+.target-alliance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  text-align: right;
+}
+
+.target-alliance strong {
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.target-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.target-expiration {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* =========================
+   ESTADOS VACÍOS
+========================= */
+
+.dashboard-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.dashboard-empty > svg {
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.dashboard-empty strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dashboard-empty p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* =========================
+   CONTENIDO DE DESPLEGABLES
+========================= */
+
+.dashboard-territory-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dashboard-territory-list .territory-row + .territory-row,
+.protection-group-territories .territory-row + .territory-row {
+  border-top: 1px solid var(--border);
+}
+
+.collapsible-content .protection-group,
+.collapsible-content .target-card,
+.collapsible-content .dashboard-empty {
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+}
+
+/* =========================
+   RESPONSIVE - MÓVIL
+========================= */
+
+@media (max-width: 768px) {
+  /* Dashboard */
+
+  .dashboard {
+    gap: 18px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 24px;
+  }
+
+  /* Resumen territorial */
+
+  .territory-summary {
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .summary-card-header {
+    gap: 6px;
+  }
+
+  .summary-card-header h2 {
+    font-size: 13px;
+  }
+
+  .summary-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .summary-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .summary-total {
+    font-size: 32px;
+  }
+
+  .summary-breakdown {
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .summary-detail {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .summary-detail svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Capacidad territorial */
+
+  .summary-capacity {
+    gap: 6px;
+  }
+
+  .capacity-track {
+    height: 4px;
+  }
+
+  /* Grupos de protección */
+
+  .protection-group {
+    padding: 14px;
+  }
+
+  .protection-group-header {
+    padding-bottom: 12px;
+  }
+
+  .protection-group-date span {
+    font-size: 11px;
+  }
+
+  .protection-group-date strong {
+    font-size: 22px;
+  }
+
+  .protection-group-timer .countdown {
+    font-size: 14px;
+  }
+
+  .protection-group-timer > span:not(.countdown) {
+    font-size: 11px;
+  }
+
+  /* Objetivos */
+
+  .target-card {
+    padding: 14px;
+  }
+
+  .target-alliance strong {
+    font-size: 12px;
+  }
+
+  .target-expiration {
+    font-size: 11px;
+  }
+
+  .target-card-footer .countdown {
+    font-size: 12px;
+  }
+
+  /* Estados vacíos */
+
+  .dashboard-empty {
+    padding: 24px 12px;
+  }
+}
+
+/* =========================
+   RESPONSIVE - MÓVIL PEQUEÑO
+========================= */
+
+@media (max-width: 360px) {
+  .territory-summary {
+    gap: 8px;
+  }
+
+  .summary-card {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .summary-card-header {
+    gap: 5px;
+  }
+
+  .summary-card-header h2 {
+    font-size: 12px;
+  }
+
+  .summary-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .summary-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .summary-total {
+    font-size: 28px;
+  }
+
+  .summary-detail {
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .summary-detail svg {
+    width: 14px;
+    height: 14px;
+  }
+}

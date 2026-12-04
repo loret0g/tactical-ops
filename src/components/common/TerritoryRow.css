@@ -1,0 +1,96 @@
+.territory-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+/* ICONO DEL TERRITORIO */
+
+.territory-row-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+}
+
+.territory-row-icon--bank {
+  color: var(--accent);
+  background: rgb(217 180 119 / 10%);
+}
+
+.territory-row-icon--city {
+  color: var(--info);
+  background: rgb(131 173 243 / 10%);
+}
+
+/* INFORMACIÓN */
+
+.territory-row-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.territory-row-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.territory-row-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.territory-row-location svg {
+  flex-shrink: 0;
+}
+
+/* COLINDANTES */
+
+.territory-row-adjacent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.territory-row-adjacent-label {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .territory-row {
+    gap: 10px;
+  }
+
+  .territory-row-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .territory-row-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .territory-row-title {
+    font-size: 13px;
+  }
+
+  .territory-row-location {
+    font-size: 11px;
+  }
+}

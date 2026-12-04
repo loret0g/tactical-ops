@@ -1,0 +1,85 @@
+.territory-action-icon--lost {
+  color: var(--danger);
+  background: rgb(237 129 129 / 10%);
+}
+
+.territory-action-icon--conquered {
+  color: var(--success);
+  background: rgb(97 203 160 / 10%);
+}
+
+.territory-action-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.territory-action-owner {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.territory-action-description {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.territory-action-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.territory-action-message svg {
+  flex-shrink: 0;
+}
+
+.territory-action-message strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.territory-action-message--success {
+  color: var(--success);
+  border-color: rgb(97 203 160 / 30%);
+  background: rgb(97 203 160 / 6%);
+}
+
+.territory-action-message--danger {
+  color: var(--danger);
+  border-color: rgb(237 129 129 / 30%);
+  background: rgb(237 129 129 / 6%);
+}
+
+.territory-action-message--danger p {
+  color: var(--text-secondary);
+}
+
+.territory-action-save--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.territory-action-save--danger:hover:not(:disabled) {
+  background: #f29a9a;
+}
+
+.territory-action-save--success {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.territory-action-save--success:hover:not(:disabled) {
+  background: #80dbb6;
+}

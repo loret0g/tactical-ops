@@ -1,0 +1,22 @@
+.countdown {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.countdown--protected {
+  color: var(--success);
+}
+
+.countdown--expiring {
+  color: var(--warning);
+}
+
+.countdown--expired {
+  color: var(--danger);
+}
+
+.countdown--unknown {
+  color: var(--text-secondary);
+}

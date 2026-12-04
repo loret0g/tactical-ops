@@ -1,0 +1,329 @@
+/* =========================
+   VENTANA MODAL
+========================= */
+
+.territory-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(580px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 40%);
+  color-scheme: dark;
+}
+
+.territory-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+  backdrop-filter: blur(3px);
+}
+
+.territory-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 42px);
+}
+
+/* =========================
+   CABECERA
+========================= */
+
+.territory-form-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.territory-form-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  background: rgb(217 180 119 / 10%);
+  border-radius: var(--radius-md);
+}
+
+.territory-form-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.territory-form-heading h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.territory-form-heading p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.territory-form-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.territory-form-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* =========================
+   CONTENIDO
+========================= */
+
+.territory-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.territory-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.territory-form-section + .territory-form-section {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.territory-form-section h3 {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   CAMPOS DEL FORMULARIO
+========================= */
+
+.territory-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.territory-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.territory-form-field--full {
+  grid-column: 1 / -1;
+}
+
+.territory-form-field > span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.territory-form-field input,
+.territory-form-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.territory-form-field input:focus,
+.territory-form-field select:focus {
+  border-color: var(--accent);
+}
+
+.territory-form-field input::placeholder {
+  color: var(--text-muted);
+}
+
+.territory-form-field input[type="date"],
+.territory-form-field input[type="time"] {
+  min-height: 44px;
+  color-scheme: dark;
+}
+
+.territory-form-field input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.territory-form-field input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.territory-form-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* =========================
+   ERRORES
+========================= */
+
+.territory-form-error {
+  padding: 12px;
+  background: rgb(237 129 129 / 8%);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+/* =========================
+   BOTONES
+========================= */
+
+.territory-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.territory-form-cancel,
+.territory-form-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.territory-form-cancel {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.territory-form-cancel:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.territory-form-save {
+  background: var(--accent);
+  color: var(--bg-primary);
+  border: 1px solid var(--accent);
+}
+
+.territory-form-save svg {
+  flex-shrink: 0;
+}
+
+.territory-form-save:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.territory-form-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .territory-dialog {
+    width: calc(100% - 20px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .territory-form {
+    max-height: calc(100dvh - 26px);
+  }
+
+  .territory-form-header {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .territory-form-heading h2 {
+    font-size: 17px;
+  }
+
+  .territory-form-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .territory-form-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .territory-form-body {
+    padding: 14px;
+    gap: 18px;
+  }
+
+  .territory-form-grid {
+    gap: 12px;
+  }
+
+  .territory-form-field input,
+  .territory-form-field select {
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .territory-form-footer {
+    align-items: stretch;
+    padding: 12px 14px;
+  }
+
+  .territory-form-cancel,
+  .territory-form-save {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+
+  .territory-form-cancel {
+    flex: 1;
+  }
+
+  .territory-form-save {
+    flex: 2;
+  }
+}

@@ -1,0 +1,51 @@
+.adjacent-alliances-description {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.adjacent-alliances-input {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.adjacent-alliances-input .territory-form-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.adjacent-alliances-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgb(217 180 119 / 8%);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adjacent-alliances-add:hover:not(:disabled) {
+  background: rgb(217 180 119 / 15%);
+}
+
+.adjacent-alliances-add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.adjacent-alliances-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.adjacent-alliances-warning {
+  color: var(--warning);
+  font-size: 12px;
+}

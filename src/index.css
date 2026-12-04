@@ -1,0 +1,103 @@
+:root {
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color-scheme: dark;
+
+  /* Fondos */
+  --bg-primary: #10141b;
+  --bg-secondary: #171d26;
+  --bg-card: #1b222d;
+  --bg-hover: #242d3a;
+
+  /* Identidad */
+  --accent: #d9b477;
+  --accent-hover: #e5c28a;
+
+  /* Textos */
+  --text-primary: #e5e9ef;
+  --text-secondary: #9da9b8;
+  --text-muted: #657285;
+
+  /* Estados */
+  --success: #61cba0;
+  --warning: #f2ad65;
+  --danger: #ed8181;
+  --info: #83adf3;
+
+  /* Bordes */
+  --border: #2a3340;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Layout */
+  --sidebar-width: 230px;
+  --mobile-nav-height: 65px;
+
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg-primary);
+}
