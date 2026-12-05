@@ -89,11 +89,13 @@ export default function Territories() {
       return searchTerms.every((term) => searchText.includes(term));
     })
     .sort((a, b) => {
+      // Primero bancos, después ciudades
       if (a.type !== b.type) {
         return a.type === "bank" ? -1 : 1;
       }
 
-      return b.level - a.level;
+      // Nivel descendente y coordenada X descendente
+      return b.level - a.level || b.x - a.x;
     });
 
   // CAMBIAR PESTAÑA
