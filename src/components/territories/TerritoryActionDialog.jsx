@@ -57,6 +57,7 @@ export default function TerritoryActionDialog({
   );
 
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const isLost = action === "lost";
   const isConquered = action === "conquered";
@@ -102,57 +103,67 @@ export default function TerritoryActionDialog({
     };
   }, []);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (saving) return;
 
     setError("");
 
-    // PÉRDIDA: DEJAR DE SEGUIR
-
-    if (willDelete) {
-      onDelete(territory.id);
-      onClose();
-      return;
-    }
-
-    // VALIDAR LA NUEVA PROTECCIÓN
-
-    if (!canSaveProtection(protection)) {
+    if (!willDelete && !canSaveProtection(protection)) {
       setError("Introduce una protección válida.");
       return;
     }
 
-    const newProtection = getProtectionEnd(protection);
+    setSaving(true);
 
-    // RENOVAR PROTECCIÓN
+    try {
+      // PÉRDIDA: DEJAR DE SEGUIR
 
-    if (isRenew) {
-      onUpdate(territory.id, {
-        protectionEndsAt: newProtection,
-      });
+      if (willDelete) {
+        await onDelete(territory.id);
+        onClose();
+        return;
+      }
+
+      const newProtection = getProtectionEnd(protection);
+
+      // RENOVAR PROTECCIÓN
+
+      if (isRenew) {
+        await onUpdate(territory.id, {
+          protectionEndsAt: newProtection,
+        });
+      }
+
+      // CONQUISTAR OBJETIVO
+
+      if (isConquered) {
+        await onUpdate(territory.id, {
+          isOwn: true,
+          allianceTag: GAME_CONFIG.homeAlliance,
+          protectionEndsAt: newProtection,
+        });
+      }
+
+      // PÉRDIDA: AÑADIR A OBJETIVOS
+
+      if (isLost && lostAction === "target") {
+        await onUpdate(territory.id, {
+          isOwn: false,
+          allianceTag: allianceTag.trim(),
+          protectionEndsAt: newProtection,
+        });
+      }
+
+      onClose();
+    } catch (error) {
+      console.error("Error en la operación:", error);
+
+      setError("No se ha podido completar la operación. Inténtalo de nuevo.");
+    } finally {
+      setSaving(false);
     }
-
-    // CONQUISTAR OBJETIVO
-
-    if (isConquered) {
-      onUpdate(territory.id, {
-        isOwn: true,
-        allianceTag: GAME_CONFIG.homeAlliance,
-        protectionEndsAt: newProtection,
-      });
-    }
-
-    // PÉRDIDA: AÑADIR A OBJETIVOS
-
-    if (isLost && lostAction === "target") {
-      onUpdate(territory.id, {
-        isOwn: false,
-        allianceTag: allianceTag.trim(),
-        protectionEndsAt: newProtection,
-      });
-    }
-
-    onClose();
   }
 
   return (
@@ -162,7 +173,10 @@ export default function TerritoryActionDialog({
       aria-labelledby="territory-action-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+
+        if (!saving) {
+          onClose();
+        }
       }}
     >
       <form className="territory-form" onSubmit={handleSubmit}>
@@ -190,12 +204,13 @@ export default function TerritoryActionDialog({
             className="territory-form-close"
             aria-label="Cerrar formulario"
             onClick={onClose}
+            disabled={saving}
           >
             <X size={22} />
           </button>
         </header>
 
-        <div className="territory-form-body">
+        <div className="territory-form-body" inert={saving}>
           {/* TERRITORIO SELECCIONADO */}
 
           <div className="territory-action-preview">
@@ -339,6 +354,7 @@ export default function TerritoryActionDialog({
             type="button"
             className="territory-form-cancel"
             onClick={onClose}
+            disabled={saving}
           >
             Cancelar
           </button>
@@ -352,11 +368,15 @@ export default function TerritoryActionDialog({
                   ? "territory-action-save--success"
                   : ""
             }`}
-            disabled={!canSubmit}
+            disabled={!canSubmit || saving}
           >
             <SubmitIcon size={17} />
 
-            {buttonLabel}
+            {saving
+              ? willDelete
+                ? "Eliminando..."
+                : "Guardando..."
+              : buttonLabel}
           </button>
         </footer>
       </form>

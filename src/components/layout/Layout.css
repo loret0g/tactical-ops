@@ -3,15 +3,21 @@
 ========================= */
 
 .app-layout {
+  width: 100%;
+  min-width: 0;
   min-height: 100dvh;
 }
 
 .app-content {
   margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  min-width: 0;
   min-height: 100dvh;
 }
 
 .main-content {
+  width: 100%;
+  min-width: 0;
   max-width: 1600px;
   margin: 0 auto;
   padding: 32px;
@@ -165,9 +171,12 @@
 
   .app-content {
     margin-left: 0;
+    width: 100%;
+    min-width: 0;
   }
 
   .main-content {
+    width: 100%;
     padding: 20px 16px;
     padding-bottom: calc(
       var(--mobile-nav-height) + env(safe-area-inset-bottom) + 24px
@@ -233,5 +242,88 @@
     color: var(--accent);
     border-top-color: var(--accent);
     background: rgb(217 180 119 / 5%);
+  }
+}
+/* =========================
+   ESTADOS DE LA APLICACIÓN
+========================= */
+
+.app-status {
+  min-height: 60dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.app-status-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 8px;
+}
+
+.app-status-icon--loading {
+  color: var(--accent);
+  background: rgb(217 180 119 / 10%);
+}
+
+.app-status-icon--loading svg {
+  animation: app-status-spin 1s linear infinite;
+}
+
+.app-status-icon--error {
+  color: var(--danger);
+  background: rgb(237 129 129 / 10%);
+}
+
+.app-status h2 {
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.app-status p {
+  max-width: 360px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.app-status-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 12px 20px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: rgb(217 180 119 / 8%);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.app-status-retry:hover {
+  background: rgb(217 180 119 / 16%);
+}
+
+@keyframes app-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-status-icon--loading svg {
+    animation: none;
   }
 }

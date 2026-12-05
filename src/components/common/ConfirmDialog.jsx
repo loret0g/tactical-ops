@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Trash2, X } from "lucide-react";
 
@@ -14,6 +14,9 @@ export default function ConfirmDialog({
 }) {
   const dialogRef = useRef(null);
 
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
   useEffect(() => {
     const dialog = dialogRef.current;
 
@@ -28,6 +31,23 @@ export default function ConfirmDialog({
     };
   }, []);
 
+  async function handleConfirm() {
+    if (deleting) return;
+
+    setDeleting(true);
+    setError("");
+
+    try {
+      await onConfirm();
+    } catch (error) {
+      console.error("Error al eliminar:", error);
+
+      setError("No se ha podido eliminar el territorio. Inténtalo de nuevo.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -36,7 +56,10 @@ export default function ConfirmDialog({
       aria-describedby="confirm-dialog-description"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+
+        if (!deleting) {
+          onClose();
+        }
       }}
     >
       <div className="confirm-dialog-header">
@@ -55,6 +78,7 @@ export default function ConfirmDialog({
           className="confirm-dialog-close"
           aria-label="Cerrar confirmación"
           onClick={onClose}
+          disabled={deleting}
         >
           <X size={20} />
         </button>
@@ -64,6 +88,12 @@ export default function ConfirmDialog({
         <p id="confirm-dialog-description">{description}</p>
 
         {children && <div className="confirm-dialog-preview">{children}</div>}
+
+        {error && (
+          <p className="confirm-dialog-error" role="alert">
+            {error}
+          </p>
+        )}
       </div>
 
       <footer className="confirm-dialog-footer">
@@ -71,6 +101,7 @@ export default function ConfirmDialog({
           type="button"
           className="confirm-dialog-cancel"
           onClick={onClose}
+          disabled={deleting}
           autoFocus
         >
           Cancelar
@@ -79,10 +110,12 @@ export default function ConfirmDialog({
         <button
           type="button"
           className="confirm-dialog-delete"
-          onClick={onConfirm}
+          onClick={handleConfirm}
+          disabled={deleting}
         >
           <Trash2 size={16} />
-          {confirmLabel}
+
+          {deleting ? "Eliminando..." : confirmLabel}
         </button>
       </footer>
     </dialog>

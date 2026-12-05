@@ -124,11 +124,11 @@ export default function Territories() {
     setEditingTerritory(null);
   }
 
-  function handleSave(data) {
+  async function handleSave(data) {
     if (editingTerritory) {
-      updateTerritory(editingTerritory.id, data);
+      await updateTerritory(editingTerritory.id, data);
     } else {
-      addTerritory(data);
+      await addTerritory(data);
     }
 
     handleCloseForm();
@@ -140,10 +140,11 @@ export default function Territories() {
     setDeletingTerritory(territory);
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!deletingTerritory) return;
 
-    deleteTerritory(deletingTerritory.id);
+    await deleteTerritory(deletingTerritory.id);
+
     setDeletingTerritory(null);
   }
 
@@ -169,14 +170,6 @@ export default function Territories() {
       {/* CABECERA */}
 
       <header className="territories-header">
-        <div className="territories-heading">
-          <span className="territories-eyebrow">GESTIÓN TERRITORIAL</span>
-
-          <h1>Territorios</h1>
-
-          <p>Gestiona nuestras defensas y objetivos.</p>
-        </div>
-
         <button
           type="button"
           className="territories-add-button"

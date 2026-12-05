@@ -196,3 +196,14 @@
     padding: 11px 10px;
   }
 }
+.confirm-dialog-error {
+  margin-top: 12px;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.confirm-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -60,6 +60,8 @@ export default function TerritoryForm({
 
   const [error, setError] = useState("");
 
+  const [saving, setSaving] = useState(false);
+
   const originalProtectionEndsAt = territory?.protectionEndsAt ?? null;
 
   const protectionEndsAt = getProtectionEnd(form, originalProtectionEndsAt);
@@ -124,8 +126,10 @@ export default function TerritoryForm({
     setError("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (saving) return;
 
     setError("");
 
@@ -154,22 +158,36 @@ export default function TerritoryForm({
       return;
     }
 
-    onSave({
-      type: form.type,
-      level,
-      server,
-      x,
-      y,
-      isOwn: ownTerritory,
+    setSaving(true);
 
-      allianceTag: ownTerritory
-        ? GAME_CONFIG.homeAlliance
-        : form.allianceTag.trim(),
+    try {
+      await onSave({
+        type: form.type,
+        level,
+        server,
+        x,
+        y,
+        isOwn: ownTerritory,
 
-      protectionEndsAt: getProtectionEnd(form, originalProtectionEndsAt),
+        allianceTag: ownTerritory
+          ? GAME_CONFIG.homeAlliance
+          : form.allianceTag.trim(),
 
-      adjacentAlliances: form.adjacentAlliances,
-    });
+        protectionEndsAt: getProtectionEnd(form, originalProtectionEndsAt),
+
+        adjacentAlliances: form.adjacentAlliances,
+      });
+    } catch (error) {
+      console.error("Error al guardar el territorio:", error);
+
+      if (error.code === "23505") {
+        setError("Ya existe un territorio registrado en esas coordenadas.");
+      } else {
+        setError("No se ha podido guardar el territorio. Inténtalo de nuevo.");
+      }
+    } finally {
+      setSaving(false);
+    }
   }
 
   // =========================
@@ -183,7 +201,10 @@ export default function TerritoryForm({
       aria-labelledby="territory-form-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+
+        if (!saving) {
+          onClose();
+        }
       }}
     >
       <form className="territory-form" onSubmit={handleSubmit}>
@@ -209,12 +230,13 @@ export default function TerritoryForm({
             className="territory-form-close"
             aria-label="Cerrar formulario"
             onClick={onClose}
+            disabled={saving}
           >
             <X size={22} />
           </button>
         </header>
 
-        <div className="territory-form-body">
+        <div className="territory-form-body" inert={saving}>
           {/* DATOS DEL TERRITORIO */}
 
           <section className="territory-form-section">
@@ -346,6 +368,7 @@ export default function TerritoryForm({
             type="button"
             className="territory-form-cancel"
             onClick={onClose}
+            disabled={saving}
           >
             Cancelar
           </button>
@@ -353,11 +376,11 @@ export default function TerritoryForm({
           <button
             type="submit"
             className="territory-form-save"
-            disabled={!validProtection}
+            disabled={!validProtection || saving}
           >
             <Save size={17} />
 
-            {buttonLabel}
+            {saving ? "Guardando..." : buttonLabel}
           </button>
         </footer>
       </form>
