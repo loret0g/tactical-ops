@@ -7,6 +7,8 @@ import {
   FlagOff,
   Crosshair,
   AlertTriangle,
+  Archive,
+  Trash2,
 } from "lucide-react";
 
 import TerritoryRow from "../common/TerritoryRow";
@@ -28,17 +30,45 @@ import "./TerritoryActionDialog.css";
 const ACTIONS = {
   renew: {
     title: "Renovar protección",
+    description: "Actualiza el vencimiento de la protección.",
     icon: RefreshCw,
   },
   conquered: {
     title: "Territorio conquistado",
+    description: "Registra una nueva conquista.",
     icon: Flag,
   },
   lost: {
     title: "Territorio perdido",
+    description: "Decide qué hacer con el territorio perdido.",
     icon: FlagOff,
   },
+  archive: {
+    title: "Archivar territorio",
+    description: "Deja de seguir el territorio sin eliminarlo.",
+    icon: Archive,
+  },
+  restore: {
+    title: "Añadir a objetivos",
+    description: "Recupera el seguimiento de este territorio.",
+    icon: Crosshair,
+  },
 };
+
+const LOST_OPTIONS = [
+  {
+    value: "target",
+    label: "Añadir a objetivos para recuperarlo",
+  },
+  {
+    value: "archive",
+    label: "Archivar territorio",
+  },
+  {
+    value: "remove",
+    label: "Eliminar definitivamente",
+  },
+];
 
 export default function TerritoryActionDialog({
   territory,
@@ -59,35 +89,62 @@ export default function TerritoryActionDialog({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // TIPO DE ACCIÓN
+
   const isLost = action === "lost";
   const isConquered = action === "conquered";
   const isRenew = action === "renew";
+  const isArchive = action === "archive";
+  const isRestore = action === "restore";
+
+  // RESULTADO DE LA OPERACIÓN
 
   const willDelete = isLost && lostAction === "remove";
 
-  const protectionEndsAt = getProtectionEnd(protection);
+  const willArchive = isArchive || (isLost && lostAction === "archive");
 
-  const validProtection = canSaveProtection(protection, null, now);
+  const willBecomeTarget = isRestore || (isLost && lostAction === "target");
 
-  const canSubmit = willDelete || validProtection;
+  const needsProtection = isRenew || isConquered || willBecomeTarget;
 
-  const { title, icon: HeaderIcon } = ACTIONS[action];
+  // VALIDACIÓN
 
-  const SubmitIcon = isRenew
-    ? RefreshCw
-    : isConquered
-      ? Flag
-      : willDelete
-        ? FlagOff
-        : Crosshair;
+  const protectionEndsAt = needsProtection
+    ? getProtectionEnd(protection)
+    : null;
 
-  const buttonLabel = isRenew
-    ? "Guardar protección"
-    : isConquered
-      ? "Confirmar conquista"
-      : willDelete
-        ? "Confirmar pérdida"
-        : "Añadir a objetivos";
+  const validProtection =
+    !needsProtection || canSaveProtection(protection, null, now);
+
+  const canSubmit = validProtection;
+
+  // CONFIGURACIÓN DEL MODAL
+
+  const { title, description, icon: HeaderIcon } = ACTIONS[action];
+
+  const SubmitIcon = willDelete
+    ? Trash2
+    : willArchive
+      ? Archive
+      : isRenew
+        ? RefreshCw
+        : isConquered
+          ? Flag
+          : Crosshair;
+
+  const buttonLabel = willDelete
+    ? "Eliminar definitivamente"
+    : willArchive
+      ? "Archivar territorio"
+      : isRenew
+        ? "Guardar protección"
+        : isConquered
+          ? "Confirmar conquista"
+          : "Añadir a objetivos";
+
+  /* =========================
+     APERTURA DEL MODAL
+  ========================= */
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -103,6 +160,10 @@ export default function TerritoryActionDialog({
     };
   }, []);
 
+  /* =========================
+     GUARDAR OPERACIÓN
+  ========================= */
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -110,7 +171,7 @@ export default function TerritoryActionDialog({
 
     setError("");
 
-    if (!willDelete && !canSaveProtection(protection)) {
+    if (!canSubmit) {
       setError("Introduce una protección válida.");
       return;
     }
@@ -118,41 +179,43 @@ export default function TerritoryActionDialog({
     setSaving(true);
 
     try {
-      // PÉRDIDA: DEJAR DE SEGUIR
+      // ELIMINAR DEFINITIVAMENTE
 
       if (willDelete) {
         await onDelete(territory.id);
-        onClose();
-        return;
       }
 
-      const newProtection = getProtectionEnd(protection);
+      // ARCHIVAR TERRITORIO
+      else if (willArchive) {
+        await onUpdate(territory.id, {
+          status: "archived",
+          allianceTag: "",
+          protectionEndsAt: null,
+        });
+      }
 
       // RENOVAR PROTECCIÓN
-
-      if (isRenew) {
+      else if (isRenew) {
         await onUpdate(territory.id, {
-          protectionEndsAt: newProtection,
+          protectionEndsAt,
         });
       }
 
-      // CONQUISTAR OBJETIVO
-
-      if (isConquered) {
+      // CONQUISTAR TERRITORIO
+      else if (isConquered) {
         await onUpdate(territory.id, {
-          isOwn: true,
+          status: "own",
           allianceTag: GAME_CONFIG.homeAlliance,
-          protectionEndsAt: newProtection,
+          protectionEndsAt,
         });
       }
 
-      // PÉRDIDA: AÑADIR A OBJETIVOS
-
-      if (isLost && lostAction === "target") {
+      // AÑADIR A OBJETIVOS
+      else if (willBecomeTarget) {
         await onUpdate(territory.id, {
-          isOwn: false,
+          status: "target",
           allianceTag: allianceTag.trim(),
-          protectionEndsAt: newProtection,
+          protectionEndsAt,
         });
       }
 
@@ -180,6 +243,8 @@ export default function TerritoryActionDialog({
       }}
     >
       <form className="territory-form" onSubmit={handleSubmit}>
+        {/* CABECERA */}
+
         <header className="territory-form-header">
           <div
             className={`territory-form-icon territory-action-icon--${action}`}
@@ -190,13 +255,7 @@ export default function TerritoryActionDialog({
           <div className="territory-form-heading">
             <h2 id="territory-action-title">{title}</h2>
 
-            <p>
-              {isRenew
-                ? "Actualiza el vencimiento de la protección."
-                : isConquered
-                  ? "Registra una nueva conquista."
-                  : "Decide qué hacer con el territorio perdido."}
-            </p>
+            <p>{description}</p>
           </div>
 
           <button
@@ -216,16 +275,22 @@ export default function TerritoryActionDialog({
           <div className="territory-action-preview">
             <TerritoryRow territory={territory} />
 
-            <span className="territory-action-owner">
-              {territory.allianceTag || "Sin alianza indicada"}
-            </span>
+            {territory.status === "archived" ? (
+              <span className="territory-action-owner territory-action-owner--archived">
+                Archivado
+              </span>
+            ) : (
+              <span className="territory-action-owner">
+                {territory.allianceTag || "Sin alianza indicada"}
+              </span>
+            )}
           </div>
 
           {/* RENOVAR PROTECCIÓN */}
 
           {isRenew && (
             <p className="territory-action-description">
-              {territory.isOwn
+              {territory.status === "own"
                 ? "El territorio seguirá siendo nuestro."
                 : "El territorio seguirá formando parte de nuestros objetivos."}
             </p>
@@ -251,79 +316,94 @@ export default function TerritoryActionDialog({
               <h3>¿Qué hacemos con este territorio?</h3>
 
               <div className="protection-options">
-                <label
-                  className={`protection-option ${
-                    lostAction === "target" ? "protection-option--active" : ""
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="lostAction"
-                    value="target"
-                    checked={lostAction === "target"}
-                    onChange={() => {
-                      setLostAction("target");
-                      setError("");
-                    }}
-                  />
+                {LOST_OPTIONS.map(({ value, label }) => (
+                  <label
+                    key={value}
+                    className={`protection-option ${
+                      lostAction === value ? "protection-option--active" : ""
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="lostAction"
+                      value={value}
+                      checked={lostAction === value}
+                      onChange={() => {
+                        setLostAction(value);
+                        setError("");
+                      }}
+                    />
 
-                  <span>Añadir a objetivos para recuperarlo</span>
-                </label>
-
-                <label
-                  className={`protection-option ${
-                    lostAction === "remove" ? "protection-option--active" : ""
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="lostAction"
-                    value="remove"
-                    checked={lostAction === "remove"}
-                    onChange={() => {
-                      setLostAction("remove");
-                      setError("");
-                    }}
-                  />
-
-                  <span>Dejar de seguir este territorio</span>
-                </label>
+                    <span>{label}</span>
+                  </label>
+                ))}
               </div>
-
-              {lostAction === "target" && (
-                <label className="territory-form-field">
-                  <span>Nueva alianza propietaria</span>
-
-                  <input
-                    type="text"
-                    placeholder="TAG de la alianza"
-                    maxLength={20}
-                    value={allianceTag}
-                    onChange={(event) => setAllianceTag(event.target.value)}
-                  />
-                </label>
-              )}
-
-              {willDelete && (
-                <div className="territory-action-message territory-action-message--danger">
-                  <AlertTriangle size={20} />
-
-                  <div>
-                    <strong>Dejar de seguir el territorio</strong>
-
-                    <p>
-                      Se eliminará de TacticalOps y dejará de aparecer en el
-                      dashboard y el calendario.
-                    </p>
-                  </div>
-                </div>
-              )}
             </section>
+          )}
+
+          {/* ARCHIVAR */}
+
+          {willArchive && (
+            <div className="territory-action-message territory-action-message--archive">
+              <Archive size={20} />
+
+              <div>
+                <strong>Archivar territorio</strong>
+
+                <p>
+                  El territorio dejará de aparecer en el dashboard y el
+                  calendario, pero conservará su nivel, servidor, coordenadas y
+                  alianzas colindantes.
+                </p>
+
+                <p>
+                  Se eliminarán la alianza propietaria y la protección anterior.
+                  Podrás recuperarlo desde Archivados cuando quieras.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ELIMINAR DEFINITIVAMENTE */}
+
+          {willDelete && (
+            <div className="territory-action-message territory-action-message--danger">
+              <AlertTriangle size={20} />
+
+              <div>
+                <strong>Eliminar definitivamente</strong>
+
+                <p>
+                  El territorio y todos sus datos se eliminarán de TacticalOps.
+                  Esta acción no se puede deshacer.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* NUEVA ALIANZA PROPIETARIA */}
+
+          {willBecomeTarget && (
+            <label className="territory-form-field">
+              <span>
+                {isRestore
+                  ? "Alianza propietaria actual"
+                  : "Nueva alianza propietaria"}
+              </span>
+
+              <input
+                type="text"
+                placeholder="TAG de la alianza"
+                maxLength={20}
+                value={allianceTag}
+                onChange={(event) => setAllianceTag(event.target.value)}
+              />
+            </label>
           )}
 
           {/* NUEVA PROTECCIÓN */}
 
-          {!willDelete && (
+          {needsProtection && (
             <ProtectionFields
               value={protection}
               onChange={(value) => {
@@ -335,12 +415,17 @@ export default function TerritoryActionDialog({
             />
           )}
 
-          {isLost && !willDelete && (
+          {/* INFORMACIÓN DEL CAMBIO */}
+
+          {willBecomeTarget && (
             <p className="territory-action-description">
-              El territorio pasará de Propios a Objetivos, conservando sus
-              coordenadas, nivel y alianzas colindantes.
+              El territorio pasará de {isRestore ? "Archivados" : "Propios"} a
+              Objetivos, conservando sus coordenadas, nivel y alianzas
+              colindantes.
             </p>
           )}
+
+          {/* ERRORES */}
 
           {error && (
             <p className="territory-form-error" role="alert">
@@ -348,6 +433,8 @@ export default function TerritoryActionDialog({
             </p>
           )}
         </div>
+
+        {/* BOTONES */}
 
         <footer className="territory-form-footer">
           <button
@@ -375,7 +462,9 @@ export default function TerritoryActionDialog({
             {saving
               ? willDelete
                 ? "Eliminando..."
-                : "Guardando..."
+                : willArchive
+                  ? "Archivando..."
+                  : "Guardando..."
               : buttonLabel}
           </button>
         </footer>

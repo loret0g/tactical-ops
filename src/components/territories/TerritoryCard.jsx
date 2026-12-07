@@ -1,4 +1,12 @@
-import { Pencil, Trash2, RefreshCw, Flag, FlagOff } from "lucide-react";
+import {
+  Pencil,
+  Trash2,
+  RefreshCw,
+  Flag,
+  FlagOff,
+  Archive,
+  Crosshair,
+} from "lucide-react";
 
 import TerritoryRow from "../common/TerritoryRow";
 import Countdown from "../common/Countdown";
@@ -18,53 +26,71 @@ export default function TerritoryCard({
   onDelete,
   onAction,
 }) {
-  const status = getProtectionStatus(territory.protectionEndsAt, now);
+  const { status } = territory;
 
-  const hasProtection = status === "protected" || status === "expiring";
+  const protectionStatus = getProtectionStatus(territory.protectionEndsAt, now);
 
-  const isOwn = territory.isOwn;
+  const hasProtection =
+    protectionStatus === "protected" || protectionStatus === "expiring";
 
   return (
     <article className="territory-card">
+      {/* CABECERA */}
+
       <div className="territory-card-header">
         <TerritoryRow territory={territory} />
 
-        <div
-          className={`territory-card-owner ${
-            isOwn ? "territory-card-owner--own" : "territory-card-owner--target"
-          }`}
-        >
-          {territory.allianceTag || "Sin alianza indicada"}
-        </div>
+        {status !== "archived" && (
+          <div
+            className={`territory-card-owner ${
+              status === "own"
+                ? "territory-card-owner--own"
+                : "territory-card-owner--target"
+            }`}
+          >
+            {territory.allianceTag || "Sin alianza indicada"}
+          </div>
+        )}
+
+        {status === "archived" && (
+          <div className="territory-card-owner territory-card-owner--archived">
+            <Archive size={14} />
+            Archivado
+          </div>
+        )}
       </div>
 
       {/* PROTECCIÓN */}
 
-      <div className="territory-card-protection">
-        <Countdown protectionEndsAt={territory.protectionEndsAt} now={now} />
+      {status !== "archived" && (
+        <div className="territory-card-protection">
+          <Countdown protectionEndsAt={territory.protectionEndsAt} now={now} />
 
-        {hasProtection && (
-          <span className="territory-card-expiration">
-            {formatProtectionDate(territory.protectionEndsAt)}
-            {" · "}
-            {formatProtectionHour(territory.protectionEndsAt)}
-          </span>
-        )}
-      </div>
+          {hasProtection && (
+            <span className="territory-card-expiration">
+              {formatProtectionDate(territory.protectionEndsAt)}
+              {" · "}
+              {formatProtectionHour(territory.protectionEndsAt)}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* ACCIONES OPERATIVAS */}
 
       <div className="territory-card-operations">
-        <button
-          type="button"
-          className="territory-operation territory-operation--renew"
-          onClick={() => onAction("renew", territory)}
-        >
-          <RefreshCw size={16} />
-          Renovar protección
-        </button>
+        {status !== "archived" && (
+          <button
+            type="button"
+            className="territory-operation territory-operation--renew"
+            onClick={() => onAction("renew", territory)}
+          >
+            <RefreshCw size={16} />
+            Renovar protección
+          </button>
+        )}
 
-        {isOwn ? (
+        {status === "own" && (
           <button
             type="button"
             className="territory-operation territory-operation--lost"
@@ -73,7 +99,20 @@ export default function TerritoryCard({
             <FlagOff size={16} />
             Perdido
           </button>
-        ) : (
+        )}
+
+        {status === "archived" && (
+          <button
+            type="button"
+            className="territory-operation territory-operation--restore"
+            onClick={() => onAction("restore", territory)}
+          >
+            <Crosshair size={16} />
+            Añadir a objetivos
+          </button>
+        )}
+
+        {(status === "target" || status === "archived") && (
           <button
             type="button"
             className="territory-operation territory-operation--conquered"
@@ -97,11 +136,24 @@ export default function TerritoryCard({
           Editar
         </button>
 
+        {status === "target" && (
+          <button
+            type="button"
+            className="territory-card-archive"
+            title="Archivar territorio"
+            aria-label="Archivar territorio"
+            onClick={() => onAction("archive", territory)}
+          >
+            <Archive size={16} />
+            Archivar
+          </button>
+        )}
+
         <button
           type="button"
           className="territory-card-delete"
-          title="Eliminar territorio"
-          aria-label="Eliminar territorio"
+          title="Eliminar definitivamente"
+          aria-label="Eliminar definitivamente"
           onClick={() => onDelete(territory)}
         >
           <Trash2 size={17} />

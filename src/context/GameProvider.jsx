@@ -169,9 +169,10 @@ export default function GameProvider({ children }) {
     const newTerritory = await createTerritory({
       ...data,
       id: crypto.randomUUID(),
-      allianceTag: data.isOwn
-        ? GAME_CONFIG.homeAlliance
-        : (data.allianceTag ?? ""),
+      allianceTag:
+        data.status === "own"
+          ? GAME_CONFIG.homeAlliance
+          : (data.allianceTag ?? ""),
     });
 
     setTerritories((previous) => [

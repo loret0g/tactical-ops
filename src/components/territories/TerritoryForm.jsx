@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { X, Save, Landmark, Pencil, Crosshair } from "lucide-react";
+import { X, Save, Landmark, Pencil, Crosshair, Archive } from "lucide-react";
 
 import ProtectionFields from "./ProtectionFields";
 import AdjacentAlliancesField from "./AdjacentAlliancesField";
@@ -44,7 +44,7 @@ function getInitialForm(territory) {
 export default function TerritoryForm({
   territory,
   territories,
-  isOwn = true,
+  status = "own",
   onSave,
   onClose,
 }) {
@@ -54,7 +54,11 @@ export default function TerritoryForm({
 
   const isEditing = territory != null;
 
-  const ownTerritory = territory?.isOwn ?? isOwn;
+  const territoryStatus = territory?.status ?? status;
+
+  const isOwn = territoryStatus === "own";
+  const isTarget = territoryStatus === "target";
+  const isArchived = territoryStatus === "archived";
 
   const [form, setForm] = useState(() => getInitialForm(territory));
 
@@ -62,29 +66,76 @@ export default function TerritoryForm({
 
   const [saving, setSaving] = useState(false);
 
+  const [restoredTerritoryId, setRestoredTerritoryId] = useState(null);
+
+  // =========================
+  // DETECTAR DUPLICADOS
+  // =========================
+
+  const hasLocation = form.server !== "" && form.x !== "" && form.y !== "";
+
+  const duplicate = hasLocation
+    ? territories.find(
+        (item) =>
+          item.id !== territory?.id &&
+          item.server === Number(form.server) &&
+          item.x === Number(form.x) &&
+          item.y === Number(form.y),
+      )
+    : null;
+
+  const archivedDuplicate =
+    !isEditing && !isArchived && duplicate?.status === "archived"
+      ? duplicate
+      : null;
+
+  const isRestoring =
+    archivedDuplicate != null && restoredTerritoryId === archivedDuplicate.id;
+
+  const blockedDuplicate = duplicate != null && !isRestoring;
+
+  // =========================
+  // PROTECCIÓN
+  // =========================
+
   const originalProtectionEndsAt = territory?.protectionEndsAt ?? null;
 
-  const protectionEndsAt = getProtectionEnd(form, originalProtectionEndsAt);
+  const protectionEndsAt = isArchived
+    ? null
+    : getProtectionEnd(form, originalProtectionEndsAt);
 
-  const validProtection = canSaveProtection(
-    form,
-    originalProtectionEndsAt,
-    now,
-  );
+  const validProtection =
+    isArchived || canSaveProtection(form, originalProtectionEndsAt, now);
+
+  // =========================
+  // CONFIGURACIÓN DEL MODAL
+  // =========================
 
   const title = isEditing
     ? "Editar territorio"
-    : ownTerritory
-      ? "Añadir territorio conquistado"
-      : "Añadir objetivo";
+    : isRestoring
+      ? "Recuperar territorio archivado"
+      : isOwn
+        ? "Añadir territorio conquistado"
+        : "Añadir objetivo";
 
   const buttonLabel = isEditing
     ? "Guardar cambios"
-    : ownTerritory
-      ? "Añadir territorio conquistado"
-      : "Añadir objetivo";
+    : isRestoring
+      ? isOwn
+        ? "Recuperar como propio"
+        : "Recuperar como objetivo"
+      : isOwn
+        ? "Añadir territorio conquistado"
+        : "Añadir objetivo";
 
-  const HeaderIcon = isEditing ? Pencil : ownTerritory ? Landmark : Crosshair;
+  const HeaderIcon = isEditing
+    ? Pencil
+    : isRestoring
+      ? Archive
+      : isOwn
+        ? Landmark
+        : Crosshair;
 
   // =========================
   // MODAL
@@ -114,6 +165,10 @@ export default function TerritoryForm({
       [field]: value,
     }));
 
+    if (["server", "x", "y"].includes(field)) {
+      setRestoredTerritoryId(null);
+    }
+
     setError("");
   }
 
@@ -125,6 +180,28 @@ export default function TerritoryForm({
 
     setError("");
   }
+
+  // =========================
+  // RECUPERAR ARCHIVADO
+  // =========================
+
+  function handleRestoreArchived() {
+    if (!archivedDuplicate) return;
+
+    setForm((previous) => ({
+      ...previous,
+      type: archivedDuplicate.type,
+      level: String(archivedDuplicate.level),
+      adjacentAlliances: [...(archivedDuplicate.adjacentAlliances ?? [])],
+    }));
+
+    setRestoredTerritoryId(archivedDuplicate.id);
+    setError("");
+  }
+
+  // =========================
+  // GUARDAR
+  // =========================
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -138,21 +215,17 @@ export default function TerritoryForm({
     const x = Number(form.x);
     const y = Number(form.y);
 
-    const duplicate = territories.some(
-      (item) =>
-        item.id !== territory?.id &&
-        item.server === server &&
-        item.x === x &&
-        item.y === y,
-    );
-
-    if (duplicate) {
-      setError("Ya existe un territorio registrado en esas coordenadas.");
+    if (blockedDuplicate) {
+      setError(
+        archivedDuplicate
+          ? "Este territorio está archivado. Recupera sus datos para continuar."
+          : "Ya existe un territorio registrado en esas coordenadas.",
+      );
 
       return;
     }
 
-    if (!canSaveProtection(form, originalProtectionEndsAt)) {
+    if (!validProtection) {
       setError("Introduce una protección válida.");
 
       return;
@@ -161,22 +234,28 @@ export default function TerritoryForm({
     setSaving(true);
 
     try {
-      await onSave({
-        type: form.type,
-        level,
-        server,
-        x,
-        y,
-        isOwn: ownTerritory,
+      await onSave(
+        {
+          type: form.type,
+          level,
+          server,
+          x,
+          y,
 
-        allianceTag: ownTerritory
-          ? GAME_CONFIG.homeAlliance
-          : form.allianceTag.trim(),
+          status: territoryStatus,
 
-        protectionEndsAt: getProtectionEnd(form, originalProtectionEndsAt),
+          allianceTag: isOwn
+            ? GAME_CONFIG.homeAlliance
+            : isArchived
+              ? ""
+              : form.allianceTag.trim(),
 
-        adjacentAlliances: form.adjacentAlliances,
-      });
+          protectionEndsAt,
+
+          adjacentAlliances: form.adjacentAlliances,
+        },
+        isRestoring ? archivedDuplicate.id : null,
+      );
     } catch (error) {
       console.error("Error al guardar el territorio:", error);
 
@@ -218,10 +297,14 @@ export default function TerritoryForm({
 
             <p>
               {isEditing
-                ? "Actualiza los datos del territorio."
-                : ownTerritory
-                  ? "Registra una nueva conquista de RR91."
-                  : "Registra un territorio que queremos conquistar."}
+                ? isArchived
+                  ? "Actualiza los datos del territorio archivado."
+                  : "Actualiza los datos del territorio."
+                : isRestoring
+                  ? "Actualiza los datos para recuperar el territorio."
+                  : isOwn
+                    ? `Registra una nueva conquista de ${GAME_CONFIG.homeAlliance}.`
+                    : "Registra un territorio que queremos conquistar."}
             </p>
           </div>
 
@@ -276,7 +359,7 @@ export default function TerritoryForm({
 
               <label
                 className={`territory-form-field ${
-                  ownTerritory ? "territory-form-field--full" : ""
+                  !isTarget ? "territory-form-field--full" : ""
                 }`}
               >
                 <span>Servidor del territorio</span>
@@ -294,7 +377,7 @@ export default function TerritoryForm({
                 />
               </label>
 
-              {!ownTerritory && (
+              {isTarget && (
                 <label className="territory-form-field">
                   <span>TAG de la alianza</span>
 
@@ -340,14 +423,57 @@ export default function TerritoryForm({
             </div>
           </section>
 
+          {/* TERRITORIO ARCHIVADO DETECTADO */}
+
+          {archivedDuplicate && (
+            <div className="territory-form-archived-notice">
+              <Archive size={20} />
+
+              <div className="territory-form-archived-content">
+                <strong>
+                  {isRestoring
+                    ? "Datos recuperados"
+                    : "Territorio archivado encontrado"}
+                </strong>
+
+                <p>
+                  {isRestoring
+                    ? "Al guardar, el territorio saldrá de Archivados y conservará su registro original."
+                    : "Ya tienes un territorio archivado en estas coordenadas. Puedes recuperar sus datos sin crear un registro nuevo."}
+                </p>
+
+                {!isRestoring && (
+                  <button
+                    type="button"
+                    className="territory-form-restore-button"
+                    onClick={handleRestoreArchived}
+                  >
+                    <Archive size={16} />
+                    Recuperar datos del territorio
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* DUPLICADO ACTIVO */}
+
+          {duplicate && !archivedDuplicate && (
+            <p className="territory-form-error" role="alert">
+              Ya existe un territorio registrado en esas coordenadas.
+            </p>
+          )}
+
           {/* PROTECCIÓN */}
 
-          <ProtectionFields
-            value={form}
-            onChange={updateProtection}
-            protectionEndsAt={protectionEndsAt}
-            originalProtectionEndsAt={originalProtectionEndsAt}
-          />
+          {!isArchived && (
+            <ProtectionFields
+              value={form}
+              onChange={updateProtection}
+              protectionEndsAt={protectionEndsAt}
+              originalProtectionEndsAt={originalProtectionEndsAt}
+            />
+          )}
 
           {/* TERRENOS COLINDANTES */}
 
@@ -355,6 +481,8 @@ export default function TerritoryForm({
             value={form.adjacentAlliances}
             onChange={(value) => updateField("adjacentAlliances", value)}
           />
+
+          {/* ERRORES */}
 
           {error && (
             <p className="territory-form-error" role="alert">
@@ -376,7 +504,7 @@ export default function TerritoryForm({
           <button
             type="submit"
             className="territory-form-save"
-            disabled={!validProtection || saving}
+            disabled={!validProtection || blockedDuplicate || saving}
           >
             <Save size={17} />
 

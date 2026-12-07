@@ -12,7 +12,7 @@ export function fromDatabase(row) {
     server: row.server,
     x: row.x,
     y: row.y,
-    isOwn: row.is_own,
+    status: row.status,
     allianceTag: row.alliance_tag,
 
     protectionEndsAt: !row.protection_known
@@ -31,7 +31,7 @@ export function toDatabase(territory) {
     server: territory.server,
     x: territory.x,
     y: territory.y,
-    is_own: territory.isOwn,
+    status: territory.status,
     alliance_tag: territory.allianceTag ?? "",
 
     protection_ends_at:
@@ -86,7 +86,7 @@ export async function updateTerritory(id, changes) {
     server: "server",
     x: "x",
     y: "y",
-    isOwn: "is_own",
+    status: "status",
     allianceTag: "alliance_tag",
     adjacentAlliances: "adjacent_alliances",
   };

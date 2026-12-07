@@ -1,4 +1,7 @@
-.territory-action-icon--lost {
+/* ICONOS DE CABECERA */
+
+.territory-action-icon--lost,
+.territory-action-icon--restore {
   color: var(--danger);
   background: rgb(237 129 129 / 10%);
 }
@@ -7,6 +10,13 @@
   color: var(--success);
   background: rgb(97 203 160 / 10%);
 }
+
+.territory-action-icon--archive {
+  color: var(--accent);
+  background: rgb(217 180 119 / 10%);
+}
+
+/* TERRITORIO SELECCIONADO */
 
 .territory-action-preview {
   display: flex;
@@ -24,11 +34,19 @@
   font-weight: 600;
 }
 
+.territory-action-owner--archived {
+  color: var(--text-muted);
+}
+
+/* DESCRIPCIONES */
+
 .territory-action-description {
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* MENSAJES INFORMATIVOS */
 
 .territory-action-message {
   display: flex;
@@ -43,6 +61,10 @@
 
 .territory-action-message svg {
   flex-shrink: 0;
+}
+
+.territory-action-message > div {
+  min-width: 0;
 }
 
 .territory-action-message strong {
@@ -62,9 +84,22 @@
   background: rgb(237 129 129 / 6%);
 }
 
-.territory-action-message--danger p {
+.territory-action-message--archive {
+  color: var(--accent);
+  border-color: rgb(217 180 119 / 30%);
+  background: rgb(217 180 119 / 6%);
+}
+
+.territory-action-message--danger p,
+.territory-action-message--archive p {
   color: var(--text-secondary);
 }
+
+.territory-action-message p + p {
+  margin-top: 8px;
+}
+
+/* BOTONES DE CONFIRMACIÓN */
 
 .territory-action-save--danger {
   background: var(--danger);

@@ -11,10 +11,12 @@ export default function Dashboard() {
   const now = useClock();
   const { territories } = useGame();
 
-  const ownTerritories = territories.filter((territory) => territory.isOwn);
+  const ownTerritories = territories.filter(
+    (territory) => territory.status === "own",
+  );
 
   const trackedTerritories = territories.filter(
-    (territory) => !territory.isOwn,
+    (territory) => territory.status === "target",
   );
 
   return (

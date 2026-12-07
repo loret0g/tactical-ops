@@ -7,6 +7,7 @@
 }
 
 /* CABECERA */
+
 .territories-header {
   display: flex;
   align-items: center;
@@ -41,7 +42,7 @@
 
 .territories-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   background: var(--bg-secondary);
@@ -54,6 +55,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
+  min-width: 0;
   min-height: 46px;
   padding: 10px;
   background: transparent;
@@ -64,6 +66,10 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.territories-tab svg {
+  flex-shrink: 0;
 }
 
 .territories-tab:hover {
@@ -77,6 +83,7 @@
 }
 
 .territories-tab-count {
+  flex-shrink: 0;
   padding: 3px 7px;
   background: var(--bg-primary);
   border-radius: var(--radius-sm);
@@ -131,6 +138,10 @@
 
 .territories-search input::placeholder {
   color: var(--text-muted);
+}
+
+.territories-search input:focus-visible {
+  outline: none;
 }
 
 .territories-filters select {
@@ -220,6 +231,17 @@
     min-height: 44px;
   }
 
+  .territories-tab {
+    gap: 6px;
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  .territories-tab-count {
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+
   .territories-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -239,6 +261,25 @@
     gap: 12px;
   }
 }
-.territories-search input:focus-visible {
-  outline: none;
+
+/* MÓVILES PEQUEÑOS */
+
+@media (max-width: 480px) {
+  .territories-tabs {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .territories-tab {
+    flex-direction: column;
+    gap: 5px;
+    min-height: 76px;
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .territories-tab svg {
+    width: 17px;
+    height: 17px;
+  }
 }

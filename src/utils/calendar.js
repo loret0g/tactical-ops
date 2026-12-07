@@ -169,6 +169,10 @@ export function formatWeekLabel(dateKey) {
 export function getCalendarEvents(territories, now = Date.now()) {
   return territories
     .filter((territory) => {
+      if (territory.status !== "own" && territory.status !== "target") {
+        return false;
+      }
+
       const protection = territory.protectionEndsAt;
 
       if (!protection || protection === "none") {
@@ -217,6 +221,10 @@ export function groupEventsByHour(events) {
   const groups = new Map();
 
   events.forEach((event) => {
+    if (event.status !== "own" && event.status !== "target") {
+      return;
+    }
+
     if (!groups.has(event.hour)) {
       groups.set(event.hour, {
         hour: event.hour,
@@ -227,9 +235,9 @@ export function groupEventsByHour(events) {
 
     const group = groups.get(event.hour);
 
-    if (event.isOwn) {
+    if (event.status === "own") {
       group.defenses.push(event);
-    } else {
+    } else if (event.status === "target") {
       group.targets.push(event);
     }
   });
@@ -244,9 +252,13 @@ export function groupEventsByHour(events) {
 ========================= */
 
 export function getEventCounts(events) {
+  const defenses = events.filter((event) => event.status === "own").length;
+
+  const targets = events.filter((event) => event.status === "target").length;
+
   return {
-    defenses: events.filter((event) => event.isOwn).length,
-    targets: events.filter((event) => !event.isOwn).length,
-    total: events.length,
+    defenses,
+    targets,
+    total: defenses + targets,
   };
 }

@@ -35,6 +35,17 @@
   color: var(--danger);
 }
 
+.territory-card-owner--archived {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+}
+
+.territory-card-owner--archived svg {
+  flex-shrink: 0;
+}
+
 /* PROTECCIÓN */
 
 .territory-card-protection {
@@ -63,6 +74,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
+  min-width: 0;
   min-height: 40px;
   padding: 10px 8px;
   border: 1px solid;
@@ -70,6 +82,7 @@
   font: inherit;
   font-size: 12px;
   font-weight: 600;
+  text-align: center;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -88,13 +101,15 @@
   background: rgb(217 180 119 / 15%);
 }
 
-.territory-operation--lost {
+.territory-operation--lost,
+.territory-operation--restore {
   color: var(--danger);
   border-color: rgb(237 129 129 / 30%);
   background: rgb(237 129 129 / 5%);
 }
 
-.territory-operation--lost:hover {
+.territory-operation--lost:hover,
+.territory-operation--restore:hover {
   background: rgb(237 129 129 / 15%);
 }
 
@@ -112,11 +127,13 @@
 
 .territory-card-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
 }
 
 .territory-card-edit,
+.territory-card-archive,
 .territory-card-delete {
   display: flex;
   align-items: center;
@@ -132,6 +149,10 @@
   cursor: pointer;
 }
 
+.territory-card-actions svg {
+  flex-shrink: 0;
+}
+
 .territory-card-edit {
   color: var(--text-secondary);
 }
@@ -141,6 +162,14 @@
   color: var(--text-primary);
 }
 
+.territory-card-archive {
+  color: var(--accent);
+}
+
+.territory-card-archive:hover {
+  background: rgb(217 180 119 / 10%);
+}
+
 .territory-card-delete {
   color: var(--danger);
 }
@@ -148,6 +177,8 @@
 .territory-card-delete:hover {
   background: rgb(237 129 129 / 10%);
 }
+
+/* RESPONSIVE */
 
 @media (max-width: 768px) {
   .territory-card {

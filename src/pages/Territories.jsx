@@ -1,6 +1,13 @@
 import { useState } from "react";
 
-import { Plus, Search, Shield, Crosshair, Landmark } from "lucide-react";
+import {
+  Plus,
+  Search,
+  Shield,
+  Crosshair,
+  Landmark,
+  Archive,
+} from "lucide-react";
 
 import TerritoryCard from "../components/territories/TerritoryCard";
 import TerritoryForm from "../components/territories/TerritoryForm";
@@ -24,7 +31,7 @@ export default function Territories() {
 
   // FILTROS
 
-  const [ownership, setOwnership] = useState("own");
+  const [status, setStatus] = useState("own");
   const [type, setType] = useState("all");
   const [level, setLevel] = useState("all");
   const [search, setSearch] = useState("");
@@ -42,21 +49,43 @@ export default function Territories() {
 
   const [activeAction, setActiveAction] = useState(null);
 
-  const isOwnTab = ownership === "own";
+  // PESTAÑAS
+
+  const tabs = [
+    {
+      value: "own",
+      label: "Propios",
+      icon: Shield,
+    },
+    {
+      value: "target",
+      label: "Objetivos",
+      icon: Crosshair,
+    },
+    {
+      value: "archived",
+      label: "Archivados",
+      icon: Archive,
+    },
+  ];
 
   // CANTIDADES
 
-  const ownCount = territories.filter((territory) => territory.isOwn).length;
+  const counts = {
+    own: territories.filter((territory) => territory.status === "own").length,
 
-  const targetCount = territories.filter(
-    (territory) => !territory.isOwn,
-  ).length;
+    target: territories.filter((territory) => territory.status === "target")
+      .length,
+
+    archived: territories.filter((territory) => territory.status === "archived")
+      .length,
+  };
 
   // FILTRADO Y ORDENACIÓN
 
   const filteredTerritories = territories
     .filter((territory) => {
-      if (territory.isOwn !== isOwnTab) {
+      if (territory.status !== status) {
         return false;
       }
 
@@ -98,10 +127,26 @@ export default function Territories() {
       return b.level - a.level || b.x - a.x;
     });
 
+  // ESTADO VACÍO
+
+  const emptyMessages = {
+    own: "Añade un territorio conquistado.",
+    target: "Añade un objetivo que quieras conquistar.",
+    archived: "Aquí aparecerán los territorios que decidas archivar.",
+  };
+
+  const emptyIcons = {
+    own: Landmark,
+    target: Crosshair,
+    archived: Archive,
+  };
+
+  const EmptyIcon = emptyIcons[status];
+
   // CAMBIAR PESTAÑA
 
-  function handleOwnershipChange(value) {
-    setOwnership(value);
+  function handleStatusChange(value) {
+    setStatus(value);
     setType("all");
     setLevel("all");
     setSearch("");
@@ -126,9 +171,11 @@ export default function Territories() {
     setEditingTerritory(null);
   }
 
-  async function handleSave(data) {
+  async function handleSave(data, restoredTerritoryId = null) {
     if (editingTerritory) {
       await updateTerritory(editingTerritory.id, data);
+    } else if (restoredTerritoryId) {
+      await updateTerritory(restoredTerritoryId, data);
     } else {
       await addTerritory(data);
     }
@@ -171,50 +218,46 @@ export default function Territories() {
     <section className="territories-page">
       {/* CABECERA */}
 
-      <header className="territories-header">
-        <button
-          type="button"
-          className="territories-add-button"
-          onClick={handleCreate}
-        >
-          <Plus size={19} />
+      {status !== "archived" && (
+        <header className="territories-header">
+          <button
+            type="button"
+            className="territories-add-button"
+            onClick={handleCreate}
+          >
+            <Plus size={19} />
 
-          {isOwnTab ? "Añadir territorio conquistado" : "Añadir objetivo"}
-        </button>
-      </header>
+            {status === "own"
+              ? "Añadir territorio conquistado"
+              : "Añadir objetivo"}
+          </button>
+        </header>
+      )}
 
       {/* PESTAÑAS */}
 
       <div
         className="territories-tabs"
         role="group"
-        aria-label="Propiedad del territorio"
+        aria-label="Estado del territorio"
       >
-        <button
-          type="button"
-          aria-pressed={isOwnTab}
-          className={`territories-tab ${
-            isOwnTab ? "territories-tab--active" : ""
-          }`}
-          onClick={() => handleOwnershipChange("own")}
-        >
-          <Shield size={18} />
-          Propios
-          <span className="territories-tab-count">{ownCount}</span>
-        </button>
+        {tabs.map(({ value, label, icon: Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={status === value}
+            className={`territories-tab ${
+              status === value ? "territories-tab--active" : ""
+            }`}
+            onClick={() => handleStatusChange(value)}
+          >
+            <Icon size={18} />
 
-        <button
-          type="button"
-          aria-pressed={!isOwnTab}
-          className={`territories-tab ${
-            !isOwnTab ? "territories-tab--active" : ""
-          }`}
-          onClick={() => handleOwnershipChange("target")}
-        >
-          <Crosshair size={18} />
-          Objetivos
-          <span className="territories-tab-count">{targetCount}</span>
-        </button>
+            {label}
+
+            <span className="territories-tab-count">{counts[value]}</span>
+          </button>
+        ))}
       </div>
 
       {/* FILTROS */}
@@ -266,16 +309,14 @@ export default function Territories() {
 
       {filteredTerritories.length === 0 ? (
         <div className="territories-empty">
-          {isOwnTab ? <Landmark size={34} /> : <Crosshair size={34} />}
+          <EmptyIcon size={34} />
 
           <strong>No hay territorios que mostrar</strong>
 
           <p>
             {search || type !== "all" || level !== "all"
               ? "Prueba a modificar los filtros."
-              : isOwnTab
-                ? "Añade un territorio conquistado."
-                : "Añade un objetivo que quieras conquistar."}
+              : emptyMessages[status]}
           </p>
         </div>
       ) : (
@@ -299,31 +340,33 @@ export default function Territories() {
         <TerritoryForm
           territory={editingTerritory}
           territories={territories}
-          isOwn={isOwnTab}
+          status={editingTerritory?.status ?? status}
           onSave={handleSave}
           onClose={handleCloseForm}
         />
       )}
 
-      {/* ELIMINAR */}
+      {/* ELIMINAR DEFINITIVAMENTE */}
 
       {deletingTerritory && (
         <ConfirmDialog
           title="Eliminar territorio"
-          description="¿Seguro que quieres eliminar este territorio del seguimiento?"
-          confirmLabel="Eliminar territorio"
+          description="¿Seguro que quieres eliminar definitivamente este territorio? No podrás recuperar sus datos."
+          confirmLabel="Eliminar definitivamente"
           onConfirm={handleConfirmDelete}
           onClose={handleCancelDelete}
         >
           <TerritoryRow territory={deletingTerritory} />
 
-          <p className="territories-delete-owner">
-            {deletingTerritory.allianceTag || "Sin alianza indicada"}
-          </p>
+          {deletingTerritory.status !== "archived" && (
+            <p className="territories-delete-owner">
+              {deletingTerritory.allianceTag || "Sin alianza indicada"}
+            </p>
+          )}
         </ConfirmDialog>
       )}
 
-      {/* RENOVAR, CONQUISTAR Y PERDER */}
+      {/* ACCIONES OPERATIVAS */}
 
       {activeAction && (
         <TerritoryActionDialog
